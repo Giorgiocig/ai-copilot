@@ -6,3 +6,9 @@ export const COLORS = [
   "#f76a9a",
   "#f7e26a",
 ];
+
+export const SUGGESTIONS = [
+  "How many orders did each customer make?",
+  "What are the best-selling products?",
+  "What is the trend in revenue?",
+];
