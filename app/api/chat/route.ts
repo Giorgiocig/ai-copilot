@@ -18,11 +18,11 @@ export async function POST(req: Request) {
   ]);
 
   const dynamicSchema = `
-  Tabelle disponibili:
-  ${schemaData ?? "schema non disponibile"}
+  Available Tables:
+  ${schemaData ?? "schema not available"}
 
-  Relazioni (foreign keys):
-  ${fkData ?? "nessuna relazione trovata"}
+  Relationships (foreign keys):
+  ${fkData ?? "no relationships found"}
 
   ${FEW_SHOTS}
 
@@ -35,7 +35,7 @@ export async function POST(req: Request) {
     model: openai("gpt-4o-mini"),
     system: `${SYSTEM_PROMPT}
 
-Schema del database:
+Database Schema:
 ${dynamicSchema}
 
 ${CHART_RULES}
@@ -44,19 +44,25 @@ ${CHART_RULES}
 
     tools: {
       queryDatabase: tool({
-        description: "Esegue una query SQL sul database e ritorna i risultati",
+        description:
+          "Executes a SQL query on the database and returns the results",
         inputSchema: z.object({
-          sql: z.string().describe("La query SQL da eseguire (solo SELECT)"),
-          explanation: z.string().describe("Spiegazione di cosa fa la query"),
+          sql: z.string().describe("The SQL query to execute (SELECT only)"),
+          explanation: z
+            .string()
+            .describe("Explanation of what the query does"),
         }),
         execute: async ({ sql }) => {
           let cleanSql = sql.trim().replace(/;+$/, "");
+
           if (!cleanSql.trim().toLowerCase().startsWith("select")) {
-            return { error: "Solo query SELECT sono permesse" };
+            return { error: "Only SELECT queries are allowed" };
           }
+
           if (!cleanSql.toLowerCase().includes("limit")) {
             cleanSql = `${cleanSql} LIMIT 100`;
           }
+
           const { data, error } = await supabase.rpc("execute_sql", {
             query: cleanSql,
           });

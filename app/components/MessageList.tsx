@@ -3,8 +3,13 @@
 import { useEffect, useRef } from "react";
 import { MessageBubble } from "./MessageBubble";
 import { MessageListProps } from "@/lib/utlis/interfaces";
+import Suggestions from "./Suggestions";
 
-export function MessageList({ messages, isLoading }: MessageListProps) {
+export function MessageList({
+  messages,
+  isLoading,
+  setInput,
+}: MessageListProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -21,20 +26,7 @@ export function MessageList({ messages, isLoading }: MessageListProps) {
           <p className="text-sm text-[#6b6a7a] m-0 mb-6">
             Scrivi una domanda in italiano o inglese
           </p>
-          <div className="flex flex-wrap gap-2 justify-center">
-            {[
-              "Quanti ordini ha fatto ogni cliente?",
-              "Quali sono i prodotti più venduti?",
-              "Mostrami il fatturato per regione",
-            ].map((s) => (
-              <button
-                key={s}
-                className="px-3.5 py-1.75 border border-[#2a2a3e] rounded-full text-[13px] text-[#9997b3] cursor-pointer transition-all hover:border-[#7c6af7] hover:text-[#c4c0f0] bg-transparent"
-              >
-                {s}
-              </button>
-            ))}
-          </div>
+          <Suggestions setInput={setInput} />
         </div>
       )}
 

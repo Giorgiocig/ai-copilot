@@ -21,6 +21,7 @@ import { DynamicChartProps } from "@/lib/utlis/interfaces";
 
 export function DynamicChart({ chart }: DynamicChartProps) {
   const { type, title, data, xKey, yKey } = chart;
+  console.log(yKey, xKey);
 
   return (
     <div className="w-full p-5 bg-[#13131f] border border-[#1e1e2e] rounded-[14px] box-border">

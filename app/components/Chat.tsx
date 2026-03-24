@@ -38,7 +38,11 @@ export function Chat() {
 
       {/* Area Messaggi */}
       <main className="flex-1 overflow-y-auto">
-        <MessageList messages={messages} isLoading={isLoading} />
+        <MessageList
+          messages={messages}
+          isLoading={isLoading}
+          setInput={setInput}
+        />
       </main>
 
       {/* Input */}

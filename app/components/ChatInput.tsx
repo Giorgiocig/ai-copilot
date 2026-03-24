@@ -1,15 +1,13 @@
 "use client";
 
-import type { FormEvent } from "react";
+import { ChatInputProps } from "@/lib/utlis/interfaces";
 
-interface Props {
-  input: string;
-  onChange: (value: string) => void;
-  onSubmit: (e: FormEvent<HTMLFormElement>) => void;
-  isLoading: boolean;
-}
-
-export function ChatInput({ input, onChange, onSubmit, isLoading }: Props) {
+export function ChatInput({
+  input,
+  onChange,
+  onSubmit,
+  isLoading,
+}: ChatInputProps) {
   return (
     <div className="px-6 pb-6 pt-4 bg-[#0a0a0f] border-t border-[#1e1e2e]">
       <form
