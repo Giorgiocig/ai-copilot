@@ -64,7 +64,7 @@ ${CHART_RULES}
           if (error) {
             return {
               error: error.message,
-              hint: "Invlid sql query, Analyze db schema and re-run it.",
+              hint: "Invalid SQL query, analyze the DB schema and re-run it.",
               availableTables: dynamicSchema,
             };
           }

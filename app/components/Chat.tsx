@@ -36,7 +36,7 @@ export function Chat() {
         </div>
       </header>
 
-      {/* Area Messaggi */}
+      {/* Messages Area */}
       <main className="flex-1 overflow-y-auto">
         <MessageList
           messages={messages}

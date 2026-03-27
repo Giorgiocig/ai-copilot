@@ -4,39 +4,39 @@ import { openai } from "@ai-sdk/openai";
 import { z } from "zod";
 import { prepareSql } from "@/lib/utlis/sql-utils";
 
-// Schema fisso per i test — non dinamico così i test sono deterministici
+// Fixed schema for tests — not dynamic so tests are deterministic
 const TEST_SCHEMA = `
-Tabelle disponibili:
+Available tables:
 - customers(id integer PK, name text, region text, segment text)
 - products(id integer PK, name text, category text, price numeric)
 - sales(id integer PK, product_id integer, customer_id integer, quantity integer, sale_date date)
 
-Relazioni:
+Relationships:
 - sales.customer_id → customers.id
 - sales.product_id → products.id
 
-Note:
-- sale_date formato YYYY-MM-DD
-- Per trend mensili usa TO_CHAR(sale_date, 'YYYY-MM') AS mese
-- Il fatturato si calcola come SUM(sales.quantity * products.price)
+Notes:
+- sale_date format YYYY-MM-DD
+- For monthly trends use TO_CHAR(sale_date, 'YYYY-MM') AS month
+- Revenue is calculated as SUM(sales.quantity * products.price)
 `;
 
-// Helper: chiede a GPT di generare SQL per una domanda
+// Helper: asks GPT to generate SQL for a question
 async function getSqlFromGpt(question: string): Promise<string> {
   let generatedSql = "";
 
   await generateText({
     model: openai("gpt-4o-mini"),
-    system: `Sei un assistente text-to-SQL. Dato uno schema, usa SEMPRE il tool runSql con la query SQL corretta.
-Regole: solo SELECT, no punto e virgola finale, no alias in ORDER BY.
+    system: `You are a text-to-SQL assistant. Given a schema, ALWAYS use the runSql tool with the correct SQL query.
+Rules: SELECT only, no trailing semicolon, no aliases in ORDER BY.
 Schema: ${TEST_SCHEMA}`,
     prompt: question,
-    toolChoice: "required", // ← forza sempre l'uso del tool
+    toolChoice: "required", // ← always force tool usage
     tools: {
       runSql: tool({
-        description: "Riceve la query SQL generata",
+        description: "Receives the generated SQL query",
         inputSchema: z.object({
-          sql: z.string().describe("La query SQL SELECT da eseguire"),
+          sql: z.string().describe("The SQL SELECT query to execute"),
         }),
         execute: async ({ sql }) => {
           generatedSql = sql;
@@ -46,10 +46,10 @@ Schema: ${TEST_SCHEMA}`,
     },
   });
 
-  // Se GPT non ha generato SQL, il test deve fallire con un messaggio chiaro
+  // If GPT did not generate SQL, the test must fail with a clear message
   if (!generatedSql) {
     throw new Error(
-      "GPT non ha chiamato il tool runSql — nessuna SQL generata",
+      "GPT did not call the runSql tool — no SQL generated",
     );
   }
 
@@ -57,8 +57,8 @@ Schema: ${TEST_SCHEMA}`,
 }
 
 describe("GPT text-to-SQL", () => {
-  it("genera una query SELECT valida", async () => {
-    const sql = await getSqlFromGpt("Mostrami tutti i clienti");
+  it("generates a valid SELECT query", async () => {
+    const sql = await getSqlFromGpt("Show me all customers");
     const result = prepareSql(sql);
 
     expect(result.ok).toBe(true);
@@ -68,8 +68,8 @@ describe("GPT text-to-SQL", () => {
     }
   }, 15000);
 
-  it("usa JOIN tra sales e products", async () => {
-    const sql = await getSqlFromGpt("Quali sono i prodotti più venduti?");
+  it("uses JOIN between sales and products", async () => {
+    const sql = await getSqlFromGpt("What are the best-selling products?");
     const lower = sql.toLowerCase();
 
     expect(lower).toContain("join");
@@ -77,46 +77,46 @@ describe("GPT text-to-SQL", () => {
     expect(lower).toContain("products");
   }, 15000);
 
-  it("usa TO_CHAR per trend temporali", async () => {
-    const sql = await getSqlFromGpt("Mostrami il trend del fatturato mensile");
+  it("uses TO_CHAR for temporal trends", async () => {
+    const sql = await getSqlFromGpt("Show me the monthly revenue trend");
     const lower = sql.toLowerCase();
 
     expect(lower).toContain("to_char");
     expect(lower).toContain("sales");
   }, 15000);
 
-  it("non aggiunge punto e virgola finale", async () => {
-    const sql = await getSqlFromGpt("Quanti clienti ci sono?");
+  it("does not add a trailing semicolon", async () => {
+    const sql = await getSqlFromGpt("How many customers are there?");
     expect(sql.trim()).not.toMatch(/;$/);
   }, 15000);
 
-  it("filtra correttamente per mese e anno", async () => {
-    const sql = await getSqlFromGpt("Fatturato di gennaio 2026");
+  it("filters correctly by month and year", async () => {
+    const sql = await getSqlFromGpt("Revenue for January 2026");
     const lower = sql.toLowerCase();
 
-    // GPT può usare EXTRACT oppure TO_CHAR — entrambi sono corretti
+    // GPT can use EXTRACT or TO_CHAR — both are correct
     const usesExtract = lower.includes("extract") && lower.match(/month|year/);
     const usesToChar = lower.includes("to_char") && lower.includes("2026");
 
     expect(
       usesExtract || usesToChar,
-      `La query deve filtrare per data con EXTRACT o TO_CHAR, ricevuto: ${sql}`,
+      `The query must filter by date with EXTRACT or TO_CHAR, received: ${sql}`,
     ).toBe(true);
 
-    // In ogni caso deve calcolare il fatturato correttamente
+    // In any case it must calculate revenue correctly
     expect(lower).toContain("quantity");
     expect(lower).toContain("price");
   }, 15000);
 
-  it("non inventa colonne inesistenti", async () => {
-    const sql = await getSqlFromGpt("Qual è il fatturato totale?");
+  it("does not invent non-existent columns", async () => {
+    const sql = await getSqlFromGpt("What is the total revenue?");
     const lower = sql.toLowerCase();
 
-    // Non deve usare colonne che non esistono
+    // Must not use columns that do not exist
     expect(lower).not.toContain("total_amount");
     expect(lower).not.toContain("revenue");
     expect(lower).not.toContain("amount");
-    // Deve calcolare il fatturato
+    // Must calculate revenue
     expect(lower).toContain("quantity");
     expect(lower).toContain("price");
   }, 15000);

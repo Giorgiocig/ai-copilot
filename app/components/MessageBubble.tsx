@@ -49,12 +49,12 @@ export function MessageBubble({ message }: { message: UIMessage }) {
           >
             <span>
               {isPending
-                ? "⚡ Generando SQL…"
+                ? "⚡ Generating SQL…"
                 : hasError
-                  ? `⚡ Errore SQL: ${tp.output!.error}`
+                  ? `⚡ SQL Error: ${tp.output!.error}`
                   : isDone
-                    ? `⚡ Query eseguita · ${tp.output?.rowCount ?? 0} righe`
-                    : "⚡ Elaborando…"}
+                    ? `⚡ Query executed · ${tp.output?.rowCount ?? 0} rows`
+                    : "⚡ Processing…"}
             </span>
             {isDone && !hasError && tp.input?.sql && (
               <code className="font-mono text-[11px] text-blue-400 bg-[#0a0a15] px-3 py-2 rounded-md whitespace-pre-wrap break-all leading-relaxed">
@@ -65,14 +65,14 @@ export function MessageBubble({ message }: { message: UIMessage }) {
         );
       })}
 
-      {/* Testo risposta */}
+      {/* Answer text */}
       {text && (
         <div className="max-w-[85%] bg-[#13131f] text-[#e8e6e0] border border-[#1e1e2e] px-4 py-3 rounded-2xl rounded-bl-sm text-sm leading-relaxed whitespace-pre-wrap">
           {text}
         </div>
       )}
 
-      {/* Grafico — larghezza piena, altezza automatica */}
+      {/* Chart — full width, auto height */}
       {chart && (
         <div className="w-full">
           <DynamicChart chart={chart} />

@@ -17,7 +17,7 @@ export function ChatInput({
         <textarea
           value={input}
           onChange={(e) => onChange(e.target.value)}
-          placeholder="Chiedi qualcosa sul database…"
+          placeholder="Ask something about the database…"
           rows={1}
           disabled={isLoading}
           onKeyDown={(e) => {

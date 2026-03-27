@@ -21,10 +21,10 @@ export function MessageList({
       {messages.length === 0 && (
         <div className="m-auto text-center py-12">
           <h2 className="text-[22px] font-semibold text-[#e8e6e0] m-0 mb-2">
-            Interroga il tuo database
+            Query your database
           </h2>
           <p className="text-sm text-[#6b6a7a] m-0 mb-6">
-            Scrivi una domanda in italiano o inglese
+            Write a question in English
           </p>
           <Suggestions setInput={setInput} />
         </div>

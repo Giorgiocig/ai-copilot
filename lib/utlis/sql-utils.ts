@@ -17,7 +17,7 @@ export function prepareSql(
   const clean = sanitizeSql(sql);
 
   if (!isSelectOnly(clean)) {
-    return { ok: false, error: "Solo query SELECT sono permesse" };
+    return { ok: false, error: "Only SELECT queries are allowed" };
   }
 
   return { ok: true, sql: addLimitIfMissing(clean) };
