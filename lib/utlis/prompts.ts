@@ -52,6 +52,15 @@ SQL: SELECT c.name, SUM(s.quantity * p.price) AS revenue FROM sales s JOIN custo
 Q: "Revenue trend" or "monthly performance"
 SQL: SELECT TO_CHAR(s.sale_date, 'YYYY-MM') AS month, SUM(s.quantity * p.price) AS revenue FROM sales s JOIN products p ON s.product_id = p.id GROUP BY TO_CHAR(s.sale_date, 'YYYY-MM') ORDER BY month ASC
 Chart JSON: {"chart": {"type": "line", "title": "Monthly Revenue Trend", "data": [{"month": "2026-01", "revenue": 50176}], "xKey": "month", "yKey": "revenue"}}
+
+Q: “Best-selling product in the last 3 months” or “Monthly trends”
+SQL: SELECT TO_CHAR(s.sale_date, 'YYYY-MM') AS mese, p.name AS prodotto, SUM(s.quantity) AS total_sales
+FROM sales s
+JOIN products p ON s.product_id = p.id
+WHERE s.sale_date >= CURRENT_DATE - INTERVAL '3 months'
+GROUP BY TO_CHAR(s.sale_date, 'YYYY-MM'), p.name
+ORDER BY TO_CHAR(s.sale_date, 'YYYY-MM') ASC, SUM(s.quantity) DESC
+
 `;
 
 export const SYSTEM_PROMPT = ` You are an assistant that answers questions about a company database.
