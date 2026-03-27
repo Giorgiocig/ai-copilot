@@ -8,6 +8,7 @@ import {
   STATIC_NOTES,
   SYSTEM_PROMPT,
 } from "@/lib/utlis/prompts";
+import { prepareSql } from "@/lib/utlis/sql-utils";
 
 export async function POST(req: Request) {
   const supabase = await createSupabaseServerClient();
@@ -53,21 +54,21 @@ ${CHART_RULES}
             .describe("Explanation of what the query does"),
         }),
         execute: async ({ sql }) => {
-          let cleanSql = sql.trim().replace(/;+$/, "");
-
-          if (!cleanSql.trim().toLowerCase().startsWith("select")) {
-            return { error: "Only SELECT queries are allowed" };
+          const prepared = prepareSql(sql);
+          if (!prepared.ok) {
+            return { error: prepared.error };
           }
-
-          if (!cleanSql.toLowerCase().includes("limit")) {
-            cleanSql = `${cleanSql} LIMIT 100`;
-          }
-
           const { data, error } = await supabase.rpc("execute_sql", {
-            query: cleanSql,
+            query: prepared.sql,
           });
+          if (error) {
+            return {
+              error: error.message,
+              hint: "Invlid sql query, Analyze db schema and re-run it.",
+              availableTables: dynamicSchema,
+            };
+          }
 
-          if (error) return { error: error.message };
           return { data, rowCount: data?.length ?? 0 };
         },
       }),
