@@ -1,5 +1,11 @@
 import { openai } from "@ai-sdk/openai";
-import { convertToModelMessages, stepCountIs, streamText, tool } from "ai";
+import {
+  convertToModelMessages,
+  stepCountIs,
+  streamText,
+  tool,
+  UIMessage,
+} from "ai";
 import { z } from "zod";
 import { createSupabaseServerClient } from "@/lib/supabaseServer";
 import {
@@ -32,6 +38,13 @@ export async function POST(req: Request) {
 
   const { messages } = await req.json();
 
+  const cleanedMessages = messages.map((msg: UIMessage) => ({
+    ...msg,
+    parts: msg.parts.filter((p) => p.type !== "step-start"),
+  }));
+
+  const converted = await convertToModelMessages(cleanedMessages);
+
   const result = streamText({
     model: openai("gpt-4o-mini"),
     system: `${SYSTEM_PROMPT}
@@ -41,7 +54,7 @@ ${dynamicSchema}
 
 ${CHART_RULES}
 `,
-    messages: await convertToModelMessages(messages),
+    messages: converted,
 
     tools: {
       queryDatabase: tool({
